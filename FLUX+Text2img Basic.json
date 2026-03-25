@@ -1,0 +1,599 @@
+{
+  "last_node_id": 35,
+  "last_link_id": 47,
+  "nodes": [
+    {
+      "id": 4,
+      "type": "SaveImage",
+      "pos": [
+        2486.0576171875,
+        2451.407958984375
+      ],
+      "size": [
+        542.0428466796875,
+        520.1168823242188
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 26
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "ComfyUI"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "PreviewImage",
+      "pos": [
+        2491,
+        2066
+      ],
+      "size": [
+        523.7734375,
+        320.65460205078125
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 24
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 11,
+      "type": "VAELoader",
+      "pos": [
+        313,
+        2693
+      ],
+      "size": [
+        315,
+        58
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            23
+          ],
+          "slot_index": 0,
+          "shape": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "FLUX\\FLUX_VAE_diffusion_pytorch_model.safetensors"
+      ]
+    },
+    {
+      "id": 12,
+      "type": "UnetLoaderGGUF",
+      "pos": [
+        254,
+        1707
+      ],
+      "size": [
+        315,
+        58
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UnetLoaderGGUF"
+      },
+      "widgets_values": [
+        "FLUX\\flux1-dev-Q8_0.gguf"
+      ]
+    },
+    {
+      "id": 10,
+      "type": "DualCLIPLoader",
+      "pos": [
+        288,
+        2354
+      ],
+      "size": [
+        315,
+        106
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            27,
+            43
+          ],
+          "slot_index": 0,
+          "shape": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DualCLIPLoader"
+      },
+      "widgets_values": [
+        "FLUX\\clip_l.safetensors",
+        "FLUX\\t5xxl_fp16.safetensors",
+        "flux"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "UNETLoader",
+      "pos": [
+        297,
+        2132
+      ],
+      "size": [
+        315,
+        82
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            47
+          ],
+          "slot_index": 0,
+          "shape": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "FLUX\\flux1DevFp8_v10.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 14,
+      "type": "KSampler",
+      "pos": [
+        1660,
+        2293
+      ],
+      "size": [
+        315,
+        474
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 47
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 45
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 46
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            22
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        339266661637206,
+        "randomize",
+        20,
+        1,
+        "euler",
+        "normal",
+        1
+      ]
+    },
+    {
+      "id": 16,
+      "type": "VAEDecode",
+      "pos": [
+        2054,
+        2293
+      ],
+      "size": [
+        210,
+        46
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 22
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            24,
+            26
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 13,
+      "type": "Note",
+      "pos": [
+        -273,
+        1895
+      ],
+      "size": [
+        471.4452209472656,
+        1013.6990966796875
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "[Direct Links to Download Models]\n1. GGUF\nDev GGUF Download\nhttps://huggingface.co/city96/FLUX.1-dev-gguf/tree/main\n\nSchnell GGUF Download\nhttps://huggingface.co/city96/FLUX.1-schnell-gguf/tree/main\n\n2. Diffusion Model (FLUX Model Download Location)\nhttps://civitai.com/models/618692/flux\nNote: lllyasviel/flux1-dev-bnb-nf4 cannot be used.\n\n(Model Directory)\nPlace the model in:\nC:\\ComfyUI_windows_portable\\ComfyUI\\models\\unet\\FLUX\n\n3. FLUX VAE Download Link\nDownload from:\nhttps://huggingface.co/black-forest-labs/FLUX.1-dev/tree/main/vae\n\n(Directory for VAE)\nPlace the file in:\nC:\\ComfyUI_windows_portable\\ComfyUI\\models\\vae\n\n4. Text Encoder File Download Link\nhttps://huggingface.co/comfyanonymous/flux_text_encoders/tree/main\nThis model is used in the DualclipLoader node.\n\n(Directory for Text Encoders)\nPlace the file in:\nC:\\ComfyUI_windows_portable\\ComfyUI\\models\\clip\n\n\n==================================================================================\n\n[모델 다운로드 다이렉트 링크 모음]\n1. GGUF\nDev GGUF 다운로드\nhttps://huggingface.co/city96/FLUX.1-dev-gguf/tree/main\n\nSchnell GGUF 다운로드\nhttps://huggingface.co/city96/FLUX.1-schnell-gguf/tree/main\n\n2. Diffusion Model (FLUX 모델 다운로드 위치)\nhttps://civitai.com/models/618692/flux\n참고: lllyasviel/flux1-dev-bnb-nf4는 사용할 수 없습니다.\n\n(모델 저장 경로)\n모델 파일을 아래 경로에 넣으세요:\nC:\\ComfyUI_windows_portable\\ComfyUI\\models\\unet\\FLUX\n\n\n3. FLUX VAE 다운로드 링크\n다운로드 링크:\nhttps://huggingface.co/black-forest-labs/FLUX.1-dev/tree/main/vae\n\n(VAE 저장 경로)\n파일을 아래 경로에 넣으세요:\nC:\\ComfyUI_windows_portable\\ComfyUI\\models\\vae\n\n\n4. Text Encoder 관련 파일 다운로드 링크\nhttps://huggingface.co/comfyanonymous/flux_text_encoders/tree/main\n이 파일은 DualclipLoader 노드에서 사용됩니다.\n\n(텍스트 인코더 저장 경로)\n파일을 아래 경로에 넣으세요:\nC:\\ComfyUI_windows_portable\\ComfyUI\\models\\clip\n\n\n\n\n* Contact & Follow \nhttps://www.youtube.com/@A01demort\nhttps://www.instagram.com/a01demort\nhttps://cafe.naver.com/sdfkorea     ('STABLE AI KOREA\")"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 15,
+      "type": "EmptySD3LatentImage",
+      "pos": [
+        977,
+        2824
+      ],
+      "size": [
+        315,
+        106
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            21
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptySD3LatentImage"
+      },
+      "widgets_values": [
+        512,
+        512,
+        1
+      ]
+    },
+    {
+      "id": 34,
+      "type": "CLIPTextEncodeFlux",
+      "pos": [
+        908,
+        2509
+      ],
+      "size": [
+        520.2757568359375,
+        199.18008422851562
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 43
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            46
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "CLIPTextEncodeFlux (Negative)",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncodeFlux"
+      },
+      "widgets_values": [
+        "Avoid realistic textures, overly detailed backgrounds, harsh lighting, and any elements that detract from the animated, cartoonish style. Ensure the thief mask and cigarette are clearly visible and stylized appropriately for an animation.",
+        "Avoid realistic textures, overly detailed backgrounds, harsh lighting, and any elements that detract from the animated, cartoonish style. Ensure the thief mask and cigarette are clearly visible and stylized appropriately for an animation.",
+        3.5
+      ],
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 17,
+      "type": "CLIPTextEncodeFlux",
+      "pos": [
+        912,
+        2207
+      ],
+      "size": [
+        520.2757568359375,
+        199.18008422851562
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 27
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            45
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "CLIPTextEncodeFlux (Positive)",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncodeFlux"
+      },
+      "widgets_values": [
+        "An animated Wojak character wearing a classic red thief mask, exuding a mischievous yet relaxed demeanor. He is casually smoking a cigarette, with wisps of smoke curling upwards. The scene should have a cartoonish style, with bold outlines and vibrant colors, capturing the essence of an animation. The background should be simple to keep the focus on Wojak, perhaps a dimly lit alleyway or an urban setting that complements the theme.",
+        "An animated Wojak character wearing a classic red thief mask, exuding a mischievous yet relaxed demeanor. He is casually smoking a cigarette, with wisps of smoke curling upwards. The scene should have a cartoonish style, with bold outlines and vibrant colors, capturing the essence of an animation. The background should be simple to keep the focus on Wojak, perhaps a dimly lit alleyway or an urban setting that complements the theme.",
+        3.5
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    }
+  ],
+  "links": [
+    [
+      21,
+      15,
+      0,
+      14,
+      3,
+      "LATENT"
+    ],
+    [
+      22,
+      14,
+      0,
+      16,
+      0,
+      "LATENT"
+    ],
+    [
+      23,
+      11,
+      0,
+      16,
+      1,
+      "VAE"
+    ],
+    [
+      24,
+      16,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      26,
+      16,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      27,
+      10,
+      0,
+      17,
+      0,
+      "CLIP"
+    ],
+    [
+      43,
+      10,
+      0,
+      34,
+      0,
+      "CLIP"
+    ],
+    [
+      45,
+      17,
+      0,
+      14,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      46,
+      34,
+      0,
+      14,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      47,
+      7,
+      0,
+      14,
+      0,
+      "MODEL"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Phase 1. Load Section (모델 로드)",
+      "bounding": [
+        233.95835876464844,
+        1951.158935546875,
+        490.28973388671875,
+        1147.8773193359375
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Phase 2. Type Prompt (Positive, Negative)",
+      "bounding": [
+        870.6516723632812,
+        1949.212158203125,
+        642.9627685546875,
+        1142.332275390625
+      ],
+      "color": "#88A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Phase 3. Ksampler, Image Generation (이미지 생성 영역)",
+      "bounding": [
+        1592.921875,
+        1962.8118896484375,
+        681.230224609375,
+        937.0701293945312
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Check Result! (결과 확인)",
+      "bounding": [
+        2463.505615234375,
+        1976.9149169921875,
+        655.701171875,
+        1032.3382568359375
+      ],
+      "color": "#8A8",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Just in case you want to use the GGUF model, use this node (GGUF 모델 쓰려면 이 노드를 사용하세요)",
+      "bounding": [
+        243.8263702392578,
+        1633.06982421875,
+        1114.85595703125,
+        165.19842529296875
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.61159090448416,
+      "offset": [
+        1565.0356460549317,
+        -1546.594162892709
+      ]
+    }
+  },
+  "version": 0.4
+}
