@@ -1,0 +1,626 @@
+{
+  "1": {
+    "inputs": {
+      "ckpt_name": "flux1-dev-fp8.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "Load Flux.1 Dev"
+    }
+  },
+  "2": {
+    "inputs": {
+      "image": "character_ref.png",
+      "upload": "image"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Character Reference"
+    }
+  },
+  "3": {
+    "inputs": {
+      "file_path": "prompts_100.json"
+    },
+    "class_type": "LoadJSONFromFile",
+    "_meta": {
+      "title": "Load Prompt JSON"
+    }
+  },
+  "4": {
+    "inputs": {
+      "start": 0,
+      "stop": 100,
+      "step": 1
+    },
+    "class_type": "ForLoopOpen",
+    "_meta": {
+      "title": "Loop Frames 0..99"
+    }
+  },
+  "5": {
+    "inputs": {
+      "json": [
+        "3",
+        0
+      ],
+      "index": [
+        "4",
+        0
+      ],
+      "field_prompt": "prompt",
+      "field_seed": "seed"
+    },
+    "class_type": "JSONPromptSeedByIndex",
+    "_meta": {
+      "title": "Prompt+Seed By Index"
+    }
+  },
+  "6": {
+    "inputs": {
+      "text": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "PromptSanitizer",
+    "_meta": {
+      "title": "Sanitize Scene Prompt"
+    }
+  },
+  "7": {
+    "inputs": {
+      "text": "2d character, same identity, same face, same hair, same outfit core details, consistent style",
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Global Character Prompt"
+    }
+  },
+  "8": {
+    "inputs": {
+      "text": [
+        "6",
+        0
+      ],
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Scene Prompt"
+    }
+  },
+  "9": {
+    "inputs": {
+      "conditioning_1": [
+        "7",
+        0
+      ],
+      "conditioning_2": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "ConditioningCombine",
+    "_meta": {
+      "title": "Combine Global+Scene"
+    }
+  },
+  "10": {
+    "inputs": {
+      "text": "identity change, different person, face mismatch, low quality, blurry, watermark, text, logo, extra limbs, deformed",
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Negative Prompt"
+    }
+  },
+  "11": {
+    "inputs": {
+      "clip_vision": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
+    },
+    "class_type": "CLIPVisionLoader",
+    "_meta": {
+      "title": "CLIP Vision"
+    }
+  },
+  "12": {
+    "inputs": {
+      "ipadapter_file": "ip-adapter-plus-face_sdxl_vit-h.safetensors"
+    },
+    "class_type": "IPAdapterModelLoader",
+    "_meta": {
+      "title": "IPAdapter Loader"
+    }
+  },
+  "13": {
+    "inputs": {
+      "pulid_model": "pulid_flux_v0.9.safetensors"
+    },
+    "class_type": "PuLIDModelLoader",
+    "_meta": {
+      "title": "PuLID Loader"
+    }
+  },
+  "14": {
+    "inputs": {
+      "reference_image": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "FaceEmbeddingCache",
+    "_meta": {
+      "title": "Cache Face Embedding"
+    }
+  },
+  "15": {
+    "inputs": {
+      "frame_index": [
+        "4",
+        0
+      ],
+      "start_weight": 0.72,
+      "end_weight": 0.68,
+      "warmup_frames": 15
+    },
+    "class_type": "AdaptiveWeightSchedule",
+    "_meta": {
+      "title": "IPAdapter Dynamic Weight"
+    }
+  },
+  "16": {
+    "inputs": {
+      "frame_index": [
+        "4",
+        0
+      ],
+      "start_weight": 0.88,
+      "end_weight": 0.8,
+      "warmup_frames": 20
+    },
+    "class_type": "AdaptiveWeightSchedule",
+    "_meta": {
+      "title": "PuLID Dynamic Weight"
+    }
+  },
+  "17": {
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "ipadapter": [
+        "12",
+        0
+      ],
+      "clip_vision": [
+        "11",
+        0
+      ],
+      "image": [
+        "2",
+        0
+      ],
+      "weight": [
+        "15",
+        0
+      ]
+    },
+    "class_type": "IPAdapterApplyFaceID",
+    "_meta": {
+      "title": "Apply IPAdapter"
+    }
+  },
+  "18": {
+    "inputs": {
+      "model": [
+        "17",
+        0
+      ],
+      "pulid_model": [
+        "13",
+        0
+      ],
+      "image": [
+        "2",
+        0
+      ],
+      "face_embedding": [
+        "14",
+        0
+      ],
+      "weight": [
+        "16",
+        0
+      ]
+    },
+    "class_type": "PuLIDApply",
+    "_meta": {
+      "title": "Apply PuLID"
+    }
+  },
+  "19": {
+    "inputs": {
+      "window_size": 4,
+      "frame_index": [
+        "4",
+        0
+      ],
+      "current_prompt": [
+        "6",
+        0
+      ],
+      "history_store": [
+        "31",
+        0
+      ]
+    },
+    "class_type": "StoryDiffusionSlidingWindow",
+    "_meta": {
+      "title": "CSA Context"
+    }
+  },
+  "20": {
+    "inputs": {
+      "positive": [
+        "9",
+        0
+      ],
+      "story_context": [
+        "19",
+        0
+      ],
+      "csa_weight": 0.58
+    },
+    "class_type": "StoryDiffusionCrossImageAttention",
+    "_meta": {
+      "title": "Inject CSA"
+    }
+  },
+  "21": {
+    "inputs": {
+      "enable": false,
+      "control_net_name": "control_v11p_sd15_openpose.safetensors"
+    },
+    "class_type": "ControlNetLoaderSwitch",
+    "_meta": {
+      "title": "Optional OpenPose ControlNet"
+    }
+  },
+  "22": {
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "OpenPosePreprocessor",
+    "_meta": {
+      "title": "OpenPose Preprocess"
+    }
+  },
+  "23": {
+    "inputs": {
+      "positive": [
+        "20",
+        0
+      ],
+      "negative": [
+        "10",
+        0
+      ],
+      "control_net": [
+        "21",
+        0
+      ],
+      "image": [
+        "22",
+        0
+      ],
+      "strength": 0.35,
+      "start_percent": 0.0,
+      "end_percent": 0.75
+    },
+    "class_type": "ControlNetApplyAdvanced",
+    "_meta": {
+      "title": "Apply Optional Pose Control"
+    }
+  },
+  "24": {
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "Init Latent"
+    }
+  },
+  "25": {
+    "inputs": {
+      "seed": [
+        "30",
+        0
+      ],
+      "steps": 30,
+      "cfg": 3.9,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1,
+      "model": [
+        "18",
+        0
+      ],
+      "positive": [
+        "23",
+        0
+      ],
+      "negative": [
+        "23",
+        1
+      ],
+      "latent_image": [
+        "24",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "Primary Sampler"
+    }
+  },
+  "26": {
+    "inputs": {
+      "samples": [
+        "25",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Decode Frame"
+    }
+  },
+  "27": {
+    "inputs": {
+      "generated": [
+        "26",
+        0
+      ],
+      "reference": [
+        "2",
+        0
+      ],
+      "threshold": 0.38
+    },
+    "class_type": "IdentityDriftScore",
+    "_meta": {
+      "title": "Identity Drift Check"
+    }
+  },
+  "28": {
+    "inputs": {
+      "value": [
+        "27",
+        0
+      ],
+      "threshold": 0.38
+    },
+    "class_type": "IfGreater",
+    "_meta": {
+      "title": "Need Retry?"
+    }
+  },
+  "29": {
+    "inputs": {
+      "base_seed": [
+        "5",
+        1
+      ],
+      "offset": 9973
+    },
+    "class_type": "SeedOffset",
+    "_meta": {
+      "title": "Retry Seed"
+    }
+  },
+  "30": {
+    "inputs": {
+      "condition": [
+        "28",
+        0
+      ],
+      "if_true": [
+        "29",
+        0
+      ],
+      "if_false": [
+        "5",
+        1
+      ]
+    },
+    "class_type": "IntSwitch",
+    "_meta": {
+      "title": "Select Seed"
+    }
+  },
+  "31": {
+    "inputs": {},
+    "class_type": "StoryDiffusionHistoryStore",
+    "_meta": {
+      "title": "Story History Store"
+    }
+  },
+  "32": {
+    "inputs": {
+      "frame_index": [
+        "4",
+        0
+      ],
+      "image": [
+        "26",
+        0
+      ],
+      "history_store": [
+        "31",
+        0
+      ],
+      "max_items": 5
+    },
+    "class_type": "StoryDiffusionHistoryAppend",
+    "_meta": {
+      "title": "Append History"
+    }
+  },
+  "33": {
+    "inputs": {
+      "current_image": [
+        "26",
+        0
+      ],
+      "history_store": [
+        "31",
+        0
+      ],
+      "strength": 0.15
+    },
+    "class_type": "FrameColorConsistency",
+    "_meta": {
+      "title": "Color/Lighting Stabilizer"
+    }
+  },
+  "34": {
+    "inputs": {
+      "prefix": "story_frames/frame_",
+      "padding": 3,
+      "index": [
+        "4",
+        0
+      ],
+      "extension": "png"
+    },
+    "class_type": "FormatSequentialFilename",
+    "_meta": {
+      "title": "Filename Formatter"
+    }
+  },
+  "35": {
+    "inputs": {
+      "frame_index": [
+        "4",
+        0
+      ],
+      "prompt": [
+        "6",
+        0
+      ],
+      "seed": [
+        "30",
+        0
+      ],
+      "identity_score": [
+        "27",
+        0
+      ],
+      "ipadapter_weight": [
+        "15",
+        0
+      ],
+      "pulid_weight": [
+        "16",
+        0
+      ],
+      "csa_weight": 0.58
+    },
+    "class_type": "BuildFrameMetadata",
+    "_meta": {
+      "title": "Metadata Builder"
+    }
+  },
+  "36": {
+    "inputs": {
+      "images": [
+        "33",
+        0
+      ],
+      "filename": [
+        "34",
+        0
+      ],
+      "metadata_json": [
+        "35",
+        0
+      ]
+    },
+    "class_type": "SaveImageWithMetaData",
+    "_meta": {
+      "title": "Save Frame + Metadata"
+    }
+  },
+  "37": {
+    "inputs": {
+      "frame_index": [
+        "4",
+        0
+      ],
+      "interval": 10
+    },
+    "class_type": "GarbageCollectEveryNFrames",
+    "_meta": {
+      "title": "GC Every 10"
+    }
+  },
+  "38": {
+    "inputs": {
+      "flow": [
+        "36",
+        0
+      ],
+      "side_effect_1": [
+        "37",
+        0
+      ],
+      "side_effect_2": [
+        "32",
+        0
+      ]
+    },
+    "class_type": "FlowGate",
+    "_meta": {
+      "title": "Ordered Side Effects"
+    }
+  },
+  "39": {
+    "inputs": {
+      "loop": [
+        "4",
+        1
+      ],
+      "body_done": [
+        "38",
+        0
+      ]
+    },
+    "class_type": "ForLoopClose",
+    "_meta": {
+      "title": "Close Loop"
+    }
+  }
+}
